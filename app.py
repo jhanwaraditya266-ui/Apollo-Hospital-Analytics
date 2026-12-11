@@ -48,39 +48,21 @@ st.caption("Interactive analysis of appointments, patients, doctors, revenue and
 # ---------------------------------------------------------
 # DATA LOADING
 # Put both CSV files in the same folder as app.py.
-# You can also upload the files from the sidebar.
 # ---------------------------------------------------------
 @st.cache_data
 def load_csv(file):
     return pd.read_csv(file)
 
 def get_data():
-    st.sidebar.header("📂 Data Sources")
-    appointments_upload = st.sidebar.file_uploader(
-        "Upload cleaned appointments CSV", type=["csv"], key="appointments"
-    )
-    doctors_upload = st.sidebar.file_uploader(
-        "Upload cleaned doctors CSV", type=["csv"], key="doctors"
-    )
-
     try:
-        if appointments_upload is not None:
-            appointments_df = load_csv(appointments_upload)
-        else:
-            appointments_df = load_csv("cleaned_apollo_appointments.csv")
-
-        if doctors_upload is not None:
-            doctors_df = load_csv(doctors_upload)
-        else:
-            doctors_df = load_csv("cleaned_apollo_doctors.csv")
-
+        appointments_df = load_csv("cleaned_apollo_appointments.csv")
+        doctors_df = load_csv("cleaned_apollo_doctors.csv")
         return appointments_df.copy(), doctors_df.copy()
 
     except FileNotFoundError:
         st.error(
             "CSV file not found. Put cleaned_apollo_appointments.csv and "
-            "cleaned_apollo_doctors.csv in the same folder as app.py, "
-            "or upload both files using the sidebar."
+            "cleaned_apollo_doctors.csv in the same folder as app.py."
         )
         st.stop()
     except Exception as error:
@@ -145,7 +127,6 @@ appointments["no_show_flag"] = appointments["no_show_flag"].fillna(0)
 # ---------------------------------------------------------
 # SIDEBAR FILTERS
 # ---------------------------------------------------------
-st.sidebar.divider()
 st.sidebar.header("🔎 Dashboard Filters")
 
 filtered = appointments.copy()
@@ -240,8 +221,7 @@ tabs = st.tabs([
     "🧑 Patients",
     "👨‍⚕️ Doctors",
     "💰 Revenue",
-    "⚠️ No-Show Analysis",
-    "📁 Data Explorer"
+    "⚠️ No-Show Analysis"
 ])
 
 # =========================================================
@@ -512,34 +492,6 @@ with tabs[5]:
 
         if "time_of_day" in filtered.columns:
             no_show_by("time_of_day", "Time of Day")
-
-# =========================================================
-# TAB 7: DATA EXPLORER
-# =========================================================
-with tabs[6]:
-    st.subheader("Explore Filtered Data")
-    st.write(f"Appointments matching filters: **{len(filtered):,}**")
-    st.dataframe(filtered, use_container_width=True, hide_index=True)
-
-    csv_data = filtered.to_csv(index=False).encode("utf-8")
-    st.download_button(
-        "⬇️ Download filtered appointments CSV",
-        data=csv_data,
-        file_name="filtered_apollo_appointments.csv",
-        mime="text/csv"
-    )
-
-    st.divider()
-    st.subheader("Doctors Dataset")
-    st.dataframe(doctors, use_container_width=True, hide_index=True)
-
-    doctors_csv = doctors.to_csv(index=False).encode("utf-8")
-    st.download_button(
-        "⬇️ Download doctors CSV",
-        data=doctors_csv,
-        file_name="apollo_doctors.csv",
-        mime="text/csv"
-    )
 
 # ---------------------------------------------------------
 # FOOTER
